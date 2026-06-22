@@ -59,60 +59,91 @@
             priorizar.innerHTML = '<i>Priorizar?</i>';
             priorizar.id = "false";
 
+            if (novaTarefa.prioridade)
+            {
+                priorizar.innerHTML = '<i>PRIORIDADE</i>';
+                priorizar.id = "true";
+            }
+
             itemLista.appendChild(priorizar);
             
             const finalizar = document.createElement('button');
-            finalizar.className = 'btnCheck';
-            finalizar.innerHTML = '<i>Finalizar</i>';
-            finalizar.id = "false";
+            const cancelar = document.createElement('button');
 
             const span = document.createElement('span');
             span.className = 'text';
             span.textContent = novaTarefa.titulo;
 
+            if (!novaTarefa.cancelada)
+            {
+                finalizar.className = 'btnCheck';
+                finalizar.innerHTML = '<i>Finalizar</i>';
+                finalizar.id = "false";
+                itemLista.appendChild(finalizar);
+
+                if (!novaTarefa.finalizada)
+                {
+                    finalizar.addEventListener('click', async () => {
+                        let value = await FinalizarTarefa(span.id)
+
+                        if (!value.cancelada && finalizar.id == "false")
+                        {
+                            itemLista.removeChild(cancelar);
+                            span.style.textDecoration = 'line-through';
+                            finalizar.innerHTML = '<i>Finalizado!</i>';
+                            cancelar.innerHTML = '<i><i>';
+                            finalizar.id = "true";
+
+                            CriarInstanciaFinalizada(span.textContent);
+                        }
+                    });
+                }
+                else
+                {
+                    CriarInstanciaFinalizada(novaTarefa.titulo);
+                    span.style.textDecoration = 'line-through';
+                    finalizar.innerHTML = '<i>Finalizado!</i>';
+                }
+            }
+
+            itemLista.appendChild(span);
+
             itemLista.id = novaTarefa.id;
             span.id = novaTarefa.id;
-            
-            const cancelar = document.createElement('button');
-            cancelar.className = 'btnCancelar';
-            cancelar.innerHTML = '<i>Cancelar</i>';
-            cancelar.id = "false";
 
-            itemLista.appendChild(finalizar);
-            itemLista.appendChild(span);
-            itemLista.appendChild(cancelar);
+            if (!novaTarefa.finalizada)
+            {
+                cancelar.className = 'btnCancelar';
+                cancelar.innerHTML = '<i>Cancelar</i>';
+                cancelar.id = "false";
+                itemLista.appendChild(cancelar);
+
+                if (!novaTarefa.cancelada)
+                {
+                    cancelar.addEventListener('click', async () => {
+                        let value = await CancelarTarefa(span.id)
+
+                        if (!value.finalizada && cancelar.id == "false")
+                        {
+                            itemLista.removeChild(finalizar);
+                            span.style.textDecoration = 'line-through';
+                            cancelar.innerHTML = '<i>Cancelado</i>';
+                            finalizar.innerHTML = '<i><i>';
+                            cancelar.id = "true";
+                        }
+                    });
+                }
+
+                else
+                {
+                    span.style.textDecoration = 'line-through';
+                    cancelar.innerHTML = '<i>Cancelado</i>';
+                }
+            }
 
             tarefaLista.appendChild(itemLista);
 
             document.getElementById("tarefaInput").value = '';
-
-            cancelar.addEventListener('click', async () => {
-                let value = await CancelarTarefa(span.id)
-
-                if (!value.finalizada && cancelar.id == "false")
-                {
-                    itemLista.removeChild(finalizar);
-                    span.style.textDecoration = 'line-through';
-                    cancelar.innerHTML = '<i>Cancelado</i>';
-                    finalizar.innerHTML = '<i><i>';
-                    cancelar.id = "true";
-                }
-            });
-
-            finalizar.addEventListener('click', async () => {
-                let value = await FinalizarTarefa(span.id)
-
-                if (!value.cancelada && finalizar.id == "false")
-                {
-                    itemLista.removeChild(cancelar);
-                    span.style.textDecoration = 'line-through';
-                    finalizar.innerHTML = '<i>Finalizado!</i>';
-                    cancelar.innerHTML = '<i><i>';
-                    finalizar.id = "true";
-
-                    CriarInstanciaFinalizada(span.textContent);
-                }
-            });
 
             priorizar.addEventListener('click', async () => {
                 let value = await PriorizarTarefa(span.id)
