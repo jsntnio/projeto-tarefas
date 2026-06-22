@@ -1,4 +1,6 @@
-const app = require('./src/app');
+import cors from 'cors'
+
+import app from './src/app.js';
 const PORT = 3000;
 
 app.listen(PORT, () => {

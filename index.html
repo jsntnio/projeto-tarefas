@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Filtro de Tarefas</h1>
+        <input type="text" id="buscaDeTarefa" name="buscaDeTarefa">
+        <div id="filtroDeTarefas">
+            
+        </div>
+    </div>
+    <div class="container">
+        <h1>Lista de Tarefas</h1>
+        <input type="text" id="tarefaInput" name="tarefaInput">
+        <button id="registrar" type="button">Cadastrar Tarefa</button>
+        <div id="listaTarefas">
+            
+        </div>
+    </div>
+    <div class="container">
+        <h1>Tarefas Finalizadas</h1>
+        <div id="tarefasFinalizadas">
+            
+        </div>
+    </div>
+    <script>
+        const tarefaLista = document.getElementById('listaTarefas');
+        const finalizadaLista = document.getElementById('tarefasFinalizadas');
+        const filtroLista = document.getElementById('filtroDeTarefas');
+        let tarefaText;
+        let buscaText;
+
+        document.getElementById("registrar").addEventListener("click", async () => {
+            tarefaText = document.getElementById("tarefaInput").value;
+
+            if (tarefaText != "")
+            {
+                let value = await RegistrarTarefa();
+
+                if (value != undefined)
+                {
+                    CriarInstancia(value);
+                }
+            }
+        })
+
+        function CriarInstancia(novaTarefa)
+        {
+            const itemLista = document.createElement('li');
+            itemLista.className = 'tarefaItem';
+
+            const priorizar = document.createElement('button');
+            priorizar.className = 'btnCheck';
+            priorizar.innerHTML = '<i>Priorizar?</i>';
+            priorizar.id = "false";
+
+            itemLista.appendChild(priorizar);
+            
+            const finalizar = document.createElement('button');
+            finalizar.className = 'btnCheck';
+            finalizar.innerHTML = '<i>Finalizar</i>';
+            finalizar.id = "false";
+
+            const span = document.createElement('span');
+            span.className = 'text';
+            span.textContent = novaTarefa.titulo;
+
+            itemLista.id = novaTarefa.id;
+            span.id = novaTarefa.id;
+            
+            const cancelar = document.createElement('button');
+            cancelar.className = 'btnCancelar';
+            cancelar.innerHTML = '<i>Cancelar</i>';
+            cancelar.id = "false";
+
+            itemLista.appendChild(finalizar);
+            itemLista.appendChild(span);
+            itemLista.appendChild(cancelar);
+
+            tarefaLista.appendChild(itemLista);
+
+            document.getElementById("tarefaInput").value = '';
+
+            cancelar.addEventListener('click', async () => {
+                let value = await CancelarTarefa(span.id)
+
+                if (!value.finalizada && cancelar.id == "false")
+                {
+                    itemLista.removeChild(finalizar);
+                    span.style.textDecoration = 'line-through';
+                    cancelar.innerHTML = '<i>Cancelado</i>';
+                    finalizar.innerHTML = '<i><i>';
+                    cancelar.id = "true";
+                }
+            });
+
+            finalizar.addEventListener('click', async () => {
+                let value = await FinalizarTarefa(span.id)
+
+                if (!value.cancelada && finalizar.id == "false")
+                {
+                    itemLista.removeChild(cancelar);
+                    span.style.textDecoration = 'line-through';
+                    finalizar.innerHTML = '<i>Finalizado!</i>';
+                    cancelar.innerHTML = '<i><i>';
+                    finalizar.id = "true";
+
+                    CriarInstanciaFinalizada(span.textContent);
+                }
+            });
+
+            priorizar.addEventListener('click', async () => {
+                let value = await PriorizarTarefa(span.id)
+
+                if (!value.cancelada && priorizar.id == "false")
+                {
+                    priorizar.innerHTML = '<i>PRIORIDADE</i>';
+                    priorizar.id = "true";
+                }
+            });
+        }
+
+        function CriarInstanciaFinalizada(titulo)
+        {
+            const itemLista = document.createElement('li');
+            itemLista.className = 'tarefaItem';
+
+            const span = document.createElement('span');
+            span.className = 'text';
+            span.textContent = titulo;
+
+            itemLista.appendChild(span);
+
+            finalizadaLista.appendChild(itemLista);
+        }
+
+        async function CancelarTarefa(id)
+        {
+            try
+            {
+                const response = await fetch(`http://localhost:3000/tarefas/${id}/cancelar`, {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+
+                const result = response.json();
+
+                return result;
+            }
+
+            catch(error)
+            {
+                console.log(error);
+            }
+        }
+
+        async function FinalizarTarefa(id)
+        {
+            try
+            {
+                const response = await fetch(`http://localhost:3000/tarefas/${id}/finalizar`, {
+                    method: 'PUT',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+
+                const result = response.json();
+
+                return result;
+            }
+
+            catch(error)
+            {
+                console.log(error);
+            }
+        }
+
+        async function PriorizarTarefa(id)
+        {
+            try
+            {
+                const response = await fetch(`http://localhost:3000/tarefas/${id}/prioridade`, {
+                    method: 'PUT',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+
+                const result = response.json();
+
+                return result;
+            }
+
+            catch(error)
+            {
+                console.log(error);
+            }
+        }
+
+        async function RegistrarTarefa()
+        {
+            try
+            {
+                const response = await fetch(`http://localhost:3000/tarefas`, {
+                    method: 'POST',
+                    body: JSON.stringify({titulo: tarefaText, descricao: tarefaText}),
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+
+                const result = response.json();
+
+                console.log(result);
+
+                return result;
+            }
+
+            catch(error)
+            {
+                console.log(error);
+            }
+        }
+
+        function CriarInstanciaFiltrada(tarefa)
+        {
+            const itemLista = document.createElement('li');
+            itemLista.className = 'tarefaItem';
+
+            const span = document.createElement('span');
+            span.className = 'text';
+            span.textContent = tarefa.titulo;
+
+            itemLista.appendChild(span);
+
+            filtroLista.appendChild(itemLista);
+        }
+
+        document.getElementById("buscaDeTarefa").addEventListener('change', async function(){
+            buscaText = document.getElementById("buscaDeTarefa").value;
+            let value = await BuscarTarefas(buscaText);
+
+            if (value != undefined)
+            {
+                filtroLista.innerHTML = '';
+                value.forEach(element => {
+                    CriarInstanciaFiltrada(element);
+                });
+            }
+        });
+
+        async function BuscarTarefas(busca)
+        {
+            try
+            {
+                const response = await fetch(`http://localhost:3000/tarefas/pesquisar?termo=${busca}`, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+
+                const result = response.json();
+
+                return result;
+            }
+
+            catch(error)
+            {
+                console.log(error);
+            }
+        }
+
+        async function CarregarTarefas()
+        {
+            try
+            {
+                const response = await fetch(`http://localhost:3000/tarefas`, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+
+                const result = response.json();
+
+                console.log(result);
+
+                return result;
+            }
+
+            catch(error)
+            {
+                console.log(error);
+            }
+        }
+        
+        async function autoloader()
+        {
+            let carregarLista = await CarregarTarefas();
+            if (carregarLista != undefined)
+            {
+                carregarLista.forEach(element => {
+                    CriarInstancia(element);
+                });
+            }
+        }
+
+        autoloader();
+    </script>
+</body>
+</html>

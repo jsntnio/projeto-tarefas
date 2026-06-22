@@ -1,4 +1,4 @@
-const service = require('../services/tarefaService');
+import service from '../services/tarefaService.js';
 
 function cadastrar(req, res) {
   try {
@@ -56,7 +56,7 @@ function pesquisar(req, res) {
   res.json(resultado);
 }
 
-module.exports = {
+export default{
   cadastrar,
   priorizar,
   cancelar,

@@ -1,4 +1,4 @@
-const Tarefa = require('../models/tarefaModel');
+import Tarefa from '../models/tarefaModel.js';
 
 let tarefas = [];
 let nextId = 1;
@@ -58,7 +58,7 @@ function resetarTarefas() {
   nextId = 1;
 }
 
-module.exports = {
+export default {
   cadastrarTarefa,
   assinalarPrioridade,
   cancelarTarefa,

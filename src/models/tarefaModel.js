@@ -9,4 +9,4 @@ class Tarefa {
   }
 }
 
-module.exports = Tarefa;
+export default Tarefa;
